@@ -1,0 +1,53 @@
+name: readme-pulse
+description: Rewrites a marked section of your profile README with live public GitHub API data. Bash + curl + jq.
+author: sh4wty1
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  user:
+    description: GitHub login to render.
+    default: ${{ github.repository_owner }}
+  token:
+    description: Token for API calls and push. Default job token is enough (public data only).
+    default: ${{ github.token }}
+  readme:
+    description: README path, relative to the repo root.
+    default: README.md
+  count:
+    description: Rows in "Recently Pushed" and "Latest Activity".
+    default: '5'
+  langs:
+    description: Languages in the bar chart.
+    default: '6'
+  commit:
+    description: Commit and push the README if it changed. 'false' = only rewrite the file.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Render
+      shell: bash
+      env:
+        PULSE_USER:   ${{ inputs.user }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        PULSE_README: ${{ inputs.readme }}
+        PULSE_COUNT:  ${{ inputs.count }}
+        PULSE_LANGS:  ${{ inputs.langs }}
+      run: bash "$GITHUB_ACTION_PATH/pulse.sh"
+
+    # Push uses the credentials actions/checkout left behind.
+    - name: Commit
+      if: inputs.commit == 'true'
+      shell: bash
+      env:
+        PULSE_README: ${{ inputs.readme }}
+      run: |
+        git diff --quiet -- "$PULSE_README" && { echo "pulse: no changes"; exit 0; }
+        git config user.name  'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add -- "$PULSE_README"
+        git commit -m 'chore(readme): refresh pulse'
+        git push

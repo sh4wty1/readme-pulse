@@ -1,0 +1,17 @@
+# Copy to <you>/<you>/.github/workflows/pulse.yml (your profile repo).
+name: pulse
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # daily, 06:00 UTC
+  workflow_dispatch:       # "Run workflow" button, for the first run / testing
+
+permissions:
+  contents: write          # needed to push the refreshed README
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: sh4wty1/readme-pulse@v1

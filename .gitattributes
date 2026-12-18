@@ -1,0 +1,2 @@
+# Runner is Linux: CRLF in a .sh = "bad interpreter". Force LF on any OS.
+* text=auto eol=lf
