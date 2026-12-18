@@ -90,7 +90,7 @@ render_langs() {
                 | ([($pct / 5 | round), 1] | max) as $fill  # 20 cells = 100%, min 1
                 | ($pct | tostring) as $p
                 | .key + (" " * ($w - (.key | length) + 3))
-                  + ("█" * $fill) + ("░" * (20 - $fill))
+                  + ("█" * $fill) + ("·" * (20 - $fill))
                   + (" " * (7 - ($p | length))) + $p + "%"),
         "```"
       end' <<<"$langs"
